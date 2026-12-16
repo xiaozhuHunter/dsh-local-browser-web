@@ -6,6 +6,12 @@
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
+  "pnpm": {
+    "overrides": {
+      "@types/react": "^19.0.0",
+      "@types/react-dom": "^19.0.0"
+    }
+  },
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
@@ -26,6 +32,9 @@
   ],
   "license": "MIT",
   "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "inject": [
@@ -53,7 +62,7 @@
   "scripts": {
     "setup": "node scripts/setup-links.mjs",
     "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json",
-    "build": "node node_modules/typescript/bin/tsc -p tsconfig.build.json && node node_modules/tsdown/dist/run.mjs",
+    "build": "node node_modules/tsdown/dist/run.mjs",
     "build:host": "node node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "build:client": "node node_modules/tsdown/dist/run.mjs",
     "test": "node --experimental-transform-types --test tests/*.test.ts"
