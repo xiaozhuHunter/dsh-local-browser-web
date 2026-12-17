@@ -1,7 +1,11 @@
-# node_modules and build output
+# node_modules and local TypeScript incremental cache
 node_modules/
-lib/
 *.tsbuildinfo
+
+# Build output lib/ is committed on purpose: GitHub-based installs
+# (dsh plugin add <repo>) use the repository files directly with no build
+# step, so the compiled entry lib/index.js and its runtime modules must be
+# present in git. Do not re-add lib/ here.
 
 # local operational artifacts (profile backups taken before mounting, agent planning docs)
 .backup/
