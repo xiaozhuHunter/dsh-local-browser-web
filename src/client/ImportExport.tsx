@@ -8,7 +8,7 @@
  *
  * @module dsh-local-browser-web/client/ImportExport
  */
-import { useState } from 'react'
+import { useState, type JSX } from 'react'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots'
 import { Button, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PanelLocaleKey } from './locales.ts'

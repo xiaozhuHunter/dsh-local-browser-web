@@ -1,3 +1,18 @@
+/**
+ * The engine-list editor.
+ *
+ * This is the piece a generic schema form cannot render: the engine registry is an
+ * array of objects, and the primitives' form model stages single-segment paths only.
+ * So the whole list is edited as one draft and written back as a single
+ * `{ op: 'set', path: ['engines'], value: [...] }` operation, which is exactly what
+ * the task's §6.3 allows for deep arrays.
+ *
+ * Rows can be enabled/disabled, renamed, re-ordered, repointed, re-parsed, keyed,
+ * and removed; a new row is added through the inline form below the list.
+ *
+ * @module dsh-local-browser-web/client/EnginesEditor
+ */
+import { type JSX } from 'react';
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots';
 import type { CredentialState, EngineView } from './controller.ts';
 import type { PanelLocaleKey } from './locales.ts';

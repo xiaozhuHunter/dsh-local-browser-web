@@ -10,7 +10,7 @@
  *
  * @module dsh-local-browser-web/client/Panel
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type JSX, type ReactNode } from 'react'
 import { SettingsForm, SettingsValueField, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SettingsFieldState } from '@deepseek-ai/dsh-client-ui-primitives'

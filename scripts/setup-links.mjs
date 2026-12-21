@@ -8,16 +8,55 @@
  *
  *   node scripts/setup-links.mjs
  */
-import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readdirSync, readlinkSync, rmSync, symlinkSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-/** DSH source checkout (host packages + vendored cordis framework + tooling). */
-const REPO = '/Users/wangshuai/VscodeProject/deepseek-harness'
-/** Installed DSH profile dependency store (complete, version-matched install). */
-const PROFILE = '/Users/wangshuai/.dsh/profiles/node_modules'
+/**
+ * DSH source checkout (host packages + vendored cordis framework + tooling) and
+ * the installed DSH profile dependency store. Both are machine-specific, so:
+ *
+ *   1. explicit env overrides  — DSH_REPO / DSH_PROFILE
+ *   2. auto-detect known local checkouts
+ *   3. fall back to the original author's paths
+ *
+ * Re-run `node scripts/setup-links.mjs` after switching machines or upgrading DSH.
+ */
+const exists = (p) => p !== undefined && existsSync(p)
+const REPO = exists(process.env.DSH_REPO)
+  ? process.env.DSH_REPO
+  : [
+      'E:/deepseek-harness',
+      'C:/deepseek-harness',
+      `${process.env.HOME}/VscodeProject/deepseek-harness`,
+      '/Users/wangshuai/VscodeProject/deepseek-harness',
+    ].find(exists) ?? '/Users/wangshuai/VscodeProject/deepseek-harness'
+const PROFILE = exists(process.env.DSH_PROFILE)
+  ? process.env.DSH_PROFILE
+  : [
+      'C:/Users/admin/.dsh/profiles/node_modules',
+      `${process.env.HOME}/.dsh/profiles/node_modules`,
+      '/Users/wangshuai/.dsh/profiles/node_modules',
+    ].find(exists) ?? '/Users/wangshuai/.dsh/profiles/node_modules'
+
+/**
+ * Resolve a package from the DSH checkout's pnpm store by name + major version.
+ * `storePkg('@types/react', 19)` finds e.g. `@types+react@19.3.2/.../@types/react`.
+ */
+const storePkg = (name, major) => {
+  const base = join(REPO, 'node_modules/.pnpm')
+  if (!existsSync(base)) return undefined
+  // pnpm store dir: @types+react@19.3.2  /  react@19.3.1  /  @types+node@22.x
+  const scope = name.startsWith('@') ? '@' + name.split('/')[0].slice(1) + '+' : ''
+  const short = name.startsWith('@') ? name.split('/')[1] : name
+  const prefix = `${scope}${short}@${major}.`
+  const hit = readdirSync(base).find(
+    (d) => d.startsWith(prefix) && existsSync(join(base, d, 'node_modules', name)),
+  )
+  return hit === undefined ? undefined : join(base, hit, 'node_modules', name)
+}
 
 /** specifier → absolute directory to link it to. */
 const LINKS = {
@@ -48,14 +87,14 @@ const LINKS = {
   // ── third-party runtime libraries ────────────────────────────────────────
   jsdom: join(REPO, 'node_modules/jsdom'),
   turndown: join(PROFILE, 'turndown'),
-  react: join(PROFILE, 'react'),
-  'react-dom': join(PROFILE, 'react-dom'),
-  // The profile's own @types/react symlink is stale; the pnpm store path is real.
-  '@types/react': join(REPO, 'node_modules/.pnpm/@types+react@18.3.31/node_modules/@types/react'),
-  '@types/react-dom': join(REPO, 'node_modules/.pnpm/@types+react-dom@18.3.7_@types+react@18.3.31/node_modules/@types/react-dom'),
-  '@types/jsdom': join(REPO, 'node_modules/.pnpm/@types+jsdom@28.0.3/node_modules/@types/jsdom'),
-  '@types/turndown': join(REPO, 'node_modules/.pnpm/@types+turndown@5.0.6/node_modules/@types/turndown'),
-  '@types/node': join(REPO, 'node_modules/.pnpm/@types+node@22.20.4/node_modules/@types/node'),
+  // DSH 0.3 runs React 19; pin runtime + types to the store copies that match.
+  react: storePkg('react', 19) ?? storePkg('react', 18),
+  'react-dom': storePkg('react-dom', 19) ?? join(PROFILE, 'react-dom'),
+  '@types/react': storePkg('@types/react', 19) ?? storePkg('@types/react', 18),
+  '@types/react-dom': storePkg('@types/react-dom', 19) ?? storePkg('@types/react-dom', 18),
+  '@types/jsdom': storePkg('@types/jsdom', 28) ?? join(REPO, 'node_modules/.pnpm/@types+jsdom@28.0.3/node_modules/@types/jsdom'),
+  '@types/turndown': storePkg('@types/turndown', 5) ?? join(REPO, 'node_modules/.pnpm/@types+turndown@5.0.6/node_modules/@types/turndown'),
+  '@types/node': storePkg('@types/node', 22) ?? join(REPO, 'node_modules/.pnpm/@types+node@22.20.4/node_modules/@types/node'),
 
   // ── build tooling ────────────────────────────────────────────────────────
   typescript: join(REPO, 'node_modules/typescript'),
@@ -77,7 +116,8 @@ for (const [specifier, target] of Object.entries(LINKS)) {
     if (current.isSymbolicLink() && readlinkSync(dest) === target) continue
     rmSync(dest, { recursive: true, force: true })
   }
-  symlinkSync(target, dest, 'dir')
+  // Windows: 'junction' works without Developer Mode / admin; POSIX ignores it.
+  symlinkSync(target, dest, process.platform === 'win32' ? 'junction' : 'dir')
   created += 1
 }
 console.log(`setup-links: ${String(created)} link(s) created, ${String(skipped)} skipped`)

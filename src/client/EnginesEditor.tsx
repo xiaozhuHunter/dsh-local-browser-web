@@ -12,7 +12,7 @@
  *
  * @module dsh-local-browser-web/client/EnginesEditor
  */
-import { useState } from 'react'
+import { useState, type JSX } from 'react'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots'
 import { Button, SettingsSecretField, SettingsValueField, Switch, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives'
 import { FieldShell, SelectField } from './controls.tsx'

@@ -20,7 +20,7 @@
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { isAbsolute, join, win32 } from 'node:path'
+import { isAbsolute, posix, win32 } from 'node:path'
 
 /** Outcome of one CDP probe. */
 export interface CdpProbeResult {
@@ -156,7 +156,7 @@ export function chromeCandidates(
   if (platform === 'darwin') {
     return [
       '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-      join(home, 'Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),
+      posix.join(home, 'Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),
     ]
   }
   if (platform === 'win32') {
@@ -187,12 +187,12 @@ export function defaultChromeProfileDir(
   env: NodeJS.ProcessEnv = process.env,
   home: string = homedir(),
 ): string {
-  const dshHome = env['DSH_HOME'] ?? join(home, '.dsh')
+  const dshHome = env['DSH_HOME'] ?? posix.join(home, '.dsh')
   if (platform === 'win32') {
     const base = env['LOCALAPPDATA'] ?? win32.join(home, 'AppData', 'Local')
     return win32.join(base, 'dsh', 'local-browser-web', 'chrome-profile')
   }
-  return join(dshHome, 'local-browser-web', 'chrome-profile')
+  return posix.join(dshHome, 'local-browser-web', 'chrome-profile')
 }
 
 /** Arguments a one-click launch passes to Chrome. */
