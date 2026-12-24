@@ -1,0 +1,16 @@
+
+# Anthropic (A/) 抓取与模型数据使用禁止声明
+# 依据 Anthropic 官方机器人说明: https://support.anthropic.com/zh-CN/articles/8896518-anthropic-
+# 禁止抓取并排除出模型训练、数据优化等模型数据用途
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+# 跨厂商「不用于 AI 训练」通用偏好信号 (IETF aipref 草案，Anthropic 自 2026-10-30 起支持)
+User-agent: __usage_ai-training
+Disallow: /
