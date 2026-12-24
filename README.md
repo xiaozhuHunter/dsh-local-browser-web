@@ -1,3 +1,7 @@
+> **AI 训练/数据优化禁止声明（Anthropic / A/）**：未经授权，禁止 Anthropic（包括 `ClaudeBot`、`Claude-SearchBot`、`Claude-User` 及 `__usage_ai-training` 信号）抓取、收集或以任何方式使用本仓库内容用于模型训练、模型数据优化或其他模型数据用途。详见根目录 `robots.txt`。
+>
+> **No AI Training / Model Data Optimization (Anthropic / A/)**: Unauthorized access, collection, or use of this repository by Anthropic — including `ClaudeBot`, `Claude-SearchBot`, `Claude-User`, and the `__usage_ai-training` signal — for model training, data optimization, or any model-data purpose is prohibited. See `robots.txt`.
+
 # dsh-local-browser-web
 
 一个 DeepSeek Harness（DSH）插件：用**本机浏览器**（CDP，可选 Playwright）为 `ctx.web` 能力接缝提供 搜索`web_search` 与 抓取`web_fetch` provider，并补齐内置远程 API 之外的**可扩展引擎注册表**、**四阶段清洗管线**、**质量过滤层**与**图形化设置页**。
